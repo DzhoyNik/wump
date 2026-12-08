@@ -9,12 +9,12 @@
 В корне репозитория откройте Git Bash, WSL или другой Bash. Для сборки нужны JDK с `java` и `jar`, компилятор `kotlinc`, `curl` и `sha256sum`. При первой сборке скрипт скачивает `kotlinx-cli` 0.3.6 из Maven Central и сохраняет библиотеку в `out/deps`.
 
 ```bash
-./build.sh
-./run.sh --login alice --password qwerty --action read --resource A.B.C --volume 10
+./scripts/build.sh
+./scripts/run.sh --login alice --password qwerty --action read --resource A.B.C --volume 10
 echo $?
 ```
 
-`build.sh` создаёт `app.jar` со всеми зависимостями. Его можно запускать напрямую через `java -jar app.jar` с теми же флагами. Справку можно вывести командами `./run.sh -h` и `./run.sh --help`.
+`scripts/build.sh` создаёт `app.jar` со всеми зависимостями в корне проекта. Его можно запускать напрямую через `java -jar app.jar` с теми же флагами. Справку можно вывести командами `./scripts/run.sh -h` и `./scripts/run.sh --help`.
 
 ## Флаги и правила доступа
 
@@ -65,8 +65,16 @@ echo $?
 ## Тесты
 
 ```bash
-./build.sh
-./test.sh
+./scripts/run-unit-tests.sh
+./scripts/test.sh
 ```
 
-Скрипт проверяет девять кодов завершения и отдельно проверяет справку при пропуске обязательного флага. Каждый кейс выводит `OK` или `FAIL`. Итог успешного прогона — `10/10`.
+`run-unit-tests.sh` собирает приложение и классы тестов, затем запускает тесты JUnit. Можно отдельно скомпилировать их командой `./scripts/build-unit-tests.sh`. Модульные тесты вызывают `AccessControl` и `ResourcePath` напрямую. [Отчёт о тестопригодности и сценариях](testable.md)
+
+`test.sh` проверяет девять кодов завершения CLI и отдельно проверяет справку при пропуске обязательного флага. Каждый кейс выводит `OK` или `FAIL`. Итог успешного прогона — `10/10`.
+
+### IntelliJ IDEA
+
+Откройте корень `wump` как проект IntelliJ IDEA и выберите установленный JDK в настройках Project SDK. Каталог `tests` отмечен в `wump.iml` как Test Sources Root. Запустите `AccessControlTest` или `ResourcePathTest` кнопкой рядом с объявлением класса. [Руководство IntelliJ IDEA по JUnit](https://www.jetbrains.com/help/idea/junit.html)
+
+Библиотеки лежат в `lib/`. Консоль и IDEA используют `junit-platform-console-standalone` 1.12.2, который включает Jupiter API, движок и поддержку параметризованных тестов. Отдельные `junit-jupiter-api` и `junit-jupiter-engine` 5.12.2 сохранены в `lib/` по заданию. Подключать их поверх standalone не требуется. [Состав JUnit Console Launcher](https://docs.junit.org/5.12.2/user-guide/#running-tests-console-launcher) · [Исходники JUnit 5.12.2](https://github.com/junit-team/junit5/tree/r5.12.2)
