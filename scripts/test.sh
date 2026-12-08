@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-cd -- "$(dirname -- "${BASH_SOURCE[0]}")"
+cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.."
 if [[ ! -f app.jar ]]; then
-    ./build.sh
+    ./scripts/build.sh
 fi
 
 test_dir=$(mktemp -d)
@@ -28,7 +28,7 @@ run_case() {
     shift 2
     ((total += 1))
 
-    ./run.sh "$@" >"$stdout_file" 2>"$stderr_file" || actual=$?
+    ./scripts/run.sh "$@" >"$stdout_file" 2>"$stderr_file" || actual=$?
     if [[ "$actual" -eq "$expected" ]] && check_output "$expected"; then
         printf 'OK   %s\n' "$name"
         ((passed += 1))

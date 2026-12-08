@@ -35,8 +35,6 @@ private class User(
 }
 
 internal object AccessControl {
-    private val resourceName = Regex("[A-Za-z0-9_]{1,20}")
-
     private val volumeLimits = mapOf(
         "A" to 100,
         "A.B" to 50,
@@ -68,11 +66,11 @@ internal object AccessControl {
 
         val action = Action.values().firstOrNull { it.flagValue == actionName } ?: return Status.UNKNOWN_ACTION
         val volume = volumeText.toIntOrNull()?.takeIf { it >= 0 } ?: return Status.INVALID_RESOURCE_OR_VOLUME
-        if (!resource.split('.').all(resourceName::matches)) return Status.INVALID_RESOURCE_OR_VOLUME
+        val requestedPath = ResourcePath.parse(resource) ?: return Status.INVALID_RESOURCE_OR_VOLUME
 
-        val limit = volumeLimits[resource] ?: return Status.UNKNOWN_RESOURCE
-        val allowed = user.grants.any { (path, actions) ->
-            action in actions && (resource == path || resource.startsWith("$path."))
+        val limit = volumeLimits[requestedPath.value] ?: return Status.UNKNOWN_RESOURCE
+        val allowed = user.grants.any { (grantedPath, actions) ->
+            action in actions && requestedPath.isAtOrBelow(grantedPath)
         }
         if (!allowed) return Status.ACCESS_DENIED
         return if (volume <= limit) Status.SUCCESS else Status.VOLUME_LIMIT_EXCEEDED
