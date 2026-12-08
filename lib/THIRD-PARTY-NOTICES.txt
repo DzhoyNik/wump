@@ -1,0 +1,10 @@
+H2 Database Engine 2.5.252 is redistributed in binary form from the H2 Group.
+It is available under the Mozilla Public License 2.0 or Eclipse Public License 1.0.
+H2 is provided as is, without warranties. The H2 Group and contributors are
+not liable for damages arising from its use, to the extent permitted by law.
+License terms: https://h2database.com/html/license.html
+Source code: https://github.com/h2database/h2database/tree/version-2.5.252
+
+kotlinx-cli 0.3.6 is redistributed in binary form under the Apache License 2.0.
+The license text is included in LICENSE-APACHE-2.0.txt.
+Source code: https://github.com/Kotlin/kotlinx-cli

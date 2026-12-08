@@ -12,6 +12,7 @@
     <orderEntry type="sourceFolder" forTests="false" />
     <orderEntry type="library" name="KotlinJavaRuntime" level="project" />
     <orderEntry type="library" name="KotlinxCli" level="project" />
+    <orderEntry type="library" scope="RUNTIME" name="H2" level="project" />
     <orderEntry type="library" scope="TEST" name="JUnit5" level="project" />
   </component>
 </module>

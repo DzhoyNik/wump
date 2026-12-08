@@ -1,3 +1,5 @@
+package wump.domain
+
 internal class ResourcePath private constructor(val value: String) {
     fun isAtOrBelow(ancestor: String): Boolean = value == ancestor || value.startsWith("$ancestor.")
 

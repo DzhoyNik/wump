@@ -4,11 +4,11 @@
 
 | Компонент | Текущая роль |
 | --- | --- |
-| [`Main.kt`](../src/Main.kt) | Описывает аргументы `kotlinx-cli`, выводит справку, вызывает проверку и завершает процесс. |
+| [`Main.kt`](https://github.com/DzhoyNik/wump/blob/db82937077b9f0d91a3ae999e35c3b213783ea98/src/Main.kt) | Описывает аргументы `kotlinx-cli`, выводит справку, вызывает проверку и завершает процесс. |
 | [`AccessControl.check()`](https://github.com/DzhoyNik/wump/blob/db82937077b9f0d91a3ae999e35c3b213783ea98/src/AccessControl.kt#L65-L79) | Управляет последовательностью проверок и содержит правила формата пути, наследования и лимита. |
-| [`Action` и `Status`](../src/AccessControl.kt#L4-L20) | Хранят допустимые действия и результаты. `Status` связывает результаты проверки с числовыми кодами процесса, включая справку. |
+| [`Action` и `Status`](https://github.com/DzhoyNik/wump/blob/db82937077b9f0d91a3ae999e35c3b213783ea98/src/AccessControl.kt#L4-L20) | Хранят допустимые действия и результаты. `Status` связывает результаты проверки с числовыми кодами процесса, включая справку. |
 | [`User`, `users` и `volumeLimits`](https://github.com/DzhoyNik/wump/blob/db82937077b9f0d91a3ae999e35c3b213783ea98/src/AccessControl.kt#L22-L63) | Содержат встроенные данные и способ проверки пароля. |
-| [`build.sh`](../scripts/build.sh), [`run.sh`](../scripts/run.sh), [`test.sh`](../scripts/test.sh) | Собирают, запускают и проверяют приложение через его терминальный интерфейс. |
+| [`build.sh`](../../scripts/build.sh), [`run.sh`](../../scripts/run.sh), [`test.sh`](../../scripts/test.sh) | Собирают, запускают и проверяют приложение через его терминальный интерфейс. |
 
 ## Предлагаемые пакеты
 
