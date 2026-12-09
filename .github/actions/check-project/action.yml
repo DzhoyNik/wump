@@ -1,0 +1,23 @@
+name: Build and verify wump
+description: Build the application, run both test suites, and analyze Kotlin sources
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-java@v5
+      with:
+        distribution: temurin
+        java-version: '21'
+        cache: maven
+
+    - name: Build fat JAR and run JUnit tests
+      shell: bash
+      run: bash scripts/build.sh
+
+    - name: Test the CLI with H2
+      shell: bash
+      run: bash scripts/test.sh
+
+    - name: Analyze Kotlin with Detekt
+      shell: bash
+      run: bash scripts/analyze.sh
