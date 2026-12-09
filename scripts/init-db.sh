@@ -16,5 +16,10 @@ if [[ "$database_path" == *';'* ]]; then
 fi
 
 mkdir -p -- "$(dirname -- "$database_path")"
-exec java -cp "$project_dir/lib/h2-2.5.252.jar" org.h2.tools.RunScript \
+h2_classpath="$project_dir/lib/h2-2.5.252.jar"
+if [[ ! -f "$h2_classpath" && -f "$project_dir/app.jar" ]]; then
+    h2_classpath="$project_dir/app.jar"
+fi
+
+exec java -cp "$h2_classpath" org.h2.tools.RunScript \
     -url "jdbc:h2:file:$database_path;TRACE_LEVEL_FILE=0" -user sa -script "$project_dir/scripts/init.sql"

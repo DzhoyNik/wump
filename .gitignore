@@ -2,6 +2,8 @@
 out/
 /app.jar
 /data/
+/lib/detekt-cli-*-all.jar
+/lib/.detekt-download.*
 *.mv.db
 *.trace.db
 *.lock.db

@@ -89,3 +89,36 @@ echo $?
 Откройте корень `wump` как проект IntelliJ IDEA и выберите установленный JDK в настройках Project SDK. Каталог `tests` отмечен в `wump.iml` как Test Sources Root. Запустите `AccessControlTest` или `ResourcePathTest` кнопкой рядом с объявлением класса. [Руководство IntelliJ IDEA по JUnit](https://www.jetbrains.com/help/idea/junit.html)
 
 Библиотеки лежат в `lib/`. Консоль и IDEA используют `junit-platform-console-standalone` 1.12.2, который включает Jupiter API, движок и поддержку параметризованных тестов. Отдельные `junit-jupiter-api` и `junit-jupiter-engine` 5.12.2 сохранены в `lib/` по заданию. Подключать их поверх standalone не требуется. [Состав JUnit Console Launcher](https://docs.junit.org/5.12.2/user-guide/#running-tests-console-launcher) · [Исходники JUnit 5.12.2](https://github.com/junit-team/junit5/tree/r5.12.2)
+
+## Docker
+
+Из корня репозитория соберите fat JAR и образ. Образ включает Java 21, приложение и инициализированную учебную базу H2.
+
+```bash
+./scripts/build.sh
+docker build -t wump:local .
+docker run --rm wump:local --login alice --password qwerty --action read --resource A.B.C --volume 10
+echo $?
+bash scripts/test-docker.sh wump:local
+```
+
+Флаги передаются после имени образа. Сценарии проверки контейнера ожидают коды `0` для разрешённого запроса, `5` для отказа в доступе и `1` для справки.
+
+Для публикации нужен публичный репозиторий `wump` в аккаунте Docker Hub, указанном в секрете `DOCKERHUB_USERNAME`. Для аккаунта `dzhoynik` адрес репозитория указан ниже. Если используется другой аккаунт, замените имя владельца в ссылке. Точная ссылка на опубликованный тег появится в GitHub Release. [Образы wump в Docker Hub](https://hub.docker.com/r/dzhoynik/wump)
+
+## CI/CD
+
+- [CI](../.github/workflows/ci.yml) запускается при открытии и обновлении PR в `main`. Он собирает `app.jar`, запускает JUnit, сценарии CLI и статический анализ через Detekt. Detekt проверяет `src/` и `tests/`. Исходные замечания перечислены в [базовом списке](../detekt-baseline.xml), новые замечания блокируют прохождение проверки. Локально анализ запускается командой `bash scripts/analyze.sh`.
+- [CD](../.github/workflows/cd.yml) запускается при push в `main`. Он повторяет все проверки для публикуемого коммита, собирает образ из проверенного JAR и запускает контейнерные тесты. После успеха всех проверок CD публикует образ и создаёт GitHub Release со ссылкой на него и тем же `app.jar`. Тег образа и релиза включает SHA коммита, номер запуска и номер попытки. Самодостаточный JAR запускается через `java -jar app.jar`. Для обычного запуска ему нужна инициализированная база, описанная в разделе «Локальная база данных».
+- Оба процесса отправляют статус и ссылку на запуск в Telegram. Для PR из форков и от Dependabot [workflow уведомлений](../.github/workflows/notify-fork-ci.yml) отправляет результат после завершения CI и работает с основной ветки.
+
+Перед запуском внесите значения в GitHub **Settings → Secrets and variables → Actions → Repository secrets**.
+
+| Секрет | Значение |
+| --- | --- |
+| `DOCKERHUB_USERNAME` | Аккаунт с публичным репозиторием `wump` |
+| `DOCKERHUB_TOKEN` | Токен этого аккаунта с правом записи образов |
+| `TELEGRAM_BOT_TOKEN` | Токен Telegram-бота |
+| `TELEGRAM_CHAT_ID` | Идентификатор чата, в который бот может отправлять сообщения |
+
+Detekt работает локально на runner и не требует токена. По тегу последнего успешного CD можно открыть релиз и скачать JAR. [Релизы wump](https://github.com/DzhoyNik/wump/releases)
