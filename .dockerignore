@@ -1,6 +1,9 @@
 **
 !Dockerfile
-!app.jar
+!target/
+target/*
+!target/app.jar
+!target/h2.jar
 !scripts/
 scripts/*
 !scripts/init-db.sh

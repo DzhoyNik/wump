@@ -35,18 +35,18 @@ erDiagram
 
 ## Драйвер и инициализация
 
-1. В `lib/` лежит H2 JDBC `2.5.252`. [`scripts/build.sh`](../../scripts/build.sh) включает драйвер и файл регистрации JDBC в `app.jar`. Приложение использует файловую H2 в режиме embedded, поэтому отдельный сервер не требуется. [Режимы подключения H2](https://h2database.com/html/features.html#connection_modes) · [Релиз H2 2.5.252](https://github.com/h2database/h2database/releases/tag/version-2.5.252)
+1. H2 JDBC `2.5.252` объявлен в [`pom.xml`](../../pom.xml). Maven включает драйвер в `target/app.jar` и копирует его в `target/h2.jar` для SQL-скриптов. Приложение использует файловую H2 в режиме embedded. [Режимы подключения H2](https://h2database.com/html/features.html#connection_modes) · [Релиз H2 2.5.252](https://github.com/h2database/h2database/releases/tag/version-2.5.252)
 2. [`scripts/init-db.sh`](../../scripts/init-db.sh) вызывает H2 `RunScript` и выполняет [`scripts/init.sql`](../../scripts/init.sql). Сначала создаются таблицы, затем одной транзакцией добавляются отсутствующие начальные записи. Ресурсы вставляются в порядке от родителей к детям. Повторный запуск сохраняет уже существующие записи. [H2 RunScript](https://www.h2database.com/javadoc/org/h2/tools/RunScript.html)
-3. Файл базы по умолчанию находится в `data/wump.mv.db` рядом с `app.jar`. Для временных баз используется `WUMP_DB_PATH`. Обычный запуск открывает файл с `IFEXISTS=TRUE`, а создание базы выполняет скрипт инициализации. [Открытие существующей базы](https://h2database.com/html/features.html#database_only_if_exists)
+3. Файл базы по умолчанию находится в `data/wump.mv.db` в корне Maven-проекта или рядом с отдельно размещённым JAR. Для временных баз используется `WUMP_DB_PATH`. Обычный запуск открывает файл с `IFEXISTS=TRUE`, а создание базы выполняет скрипт инициализации. [Открытие существующей базы](https://h2database.com/html/features.html#database_only_if_exists)
 
 ## Компоненты программы
 
 | Слой | Компоненты и обязанности |
 | --- | --- |
-| `wump.domain` | [`ResourcePath`](../../src/wump/domain/ResourcePath.kt) и [`Action`](../../src/wump/domain/Action.kt) определяют формат пути, наследование и набор действий. |
-| `wump.application` | [`AccessControl`](../../src/wump/application/AccessControl.kt) проверяет учётные данные, входные значения, права и объём в прежней последовательности. [`AccountRepository`, `ResourceCatalog` и `PasswordVerifier`](../../src/wump/application/AccessData.kt) задают необходимые этому сценарию операции. |
-| `wump.infrastructure` | [`H2Database`](../../src/wump/infrastructure/H2Database.kt) открывает `java.sql.Connection`. [`JdbcAccessData`](../../src/wump/infrastructure/JdbcAccessData.kt) читает записи через `PreparedStatement`, привязывает параметры и закрывает запросы и результаты через `use`. [`Sha256PasswordVerifier`](../../src/wump/infrastructure/Sha256PasswordVerifier.kt) сравнивает вычисленный хэш с сохранённым. |
-| `wump.cli` | [`main()`](../../src/wump/cli/Main.kt) разбирает флаги, связывает сценарий с адаптерами, закрывает JDBC-соединение и преобразует результат в код процесса. Справка обрабатывается до открытия базы. |
+| `wump.domain` | [`ResourcePath`](../../src/main/kotlin/wump/domain/ResourcePath.kt) и [`Action`](../../src/main/kotlin/wump/domain/Action.kt) определяют формат пути, наследование и набор действий. |
+| `wump.application` | [`AccessControl`](../../src/main/kotlin/wump/application/AccessControl.kt) проверяет учётные данные, входные значения, права и объём в прежней последовательности. [`AccountRepository`, `ResourceCatalog` и `PasswordVerifier`](../../src/main/kotlin/wump/application/AccessData.kt) задают необходимые этому сценарию операции. |
+| `wump.infrastructure` | [`H2Database`](../../src/main/kotlin/wump/infrastructure/H2Database.kt) открывает `java.sql.Connection`. [`JdbcAccessData`](../../src/main/kotlin/wump/infrastructure/JdbcAccessData.kt) читает записи через `PreparedStatement`, привязывает параметры и закрывает запросы и результаты через `use`. [`Sha256PasswordVerifier`](../../src/main/kotlin/wump/infrastructure/Sha256PasswordVerifier.kt) сравнивает вычисленный хэш с сохранённым. |
+| `wump.cli` | [`AccessCommand`](../../src/main/kotlin/wump/cli/AccessCommand.kt) разбирает флаги, вызывает внедрённый сервис, закрывает JDBC-соединение и преобразует результат в код процесса. Справка обрабатывается до открытия базы. |
 
 Ошибка открытия файла БД даёт `9`. Ошибка подготовки или выполнения запроса, чтения результата либо закрытия JDBC-ресурса после открытия соединения даёт `10`. Запросы завершаются кодом без текста, а справка печатается с кодом `1`.
 

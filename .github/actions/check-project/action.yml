@@ -8,26 +8,11 @@ runs:
       with:
         distribution: temurin
         java-version: '21'
-
-    - name: Install Kotlin compiler
-      shell: bash
-      env:
-        KOTLIN_VERSION: '2.4.10'
-        KOTLIN_SHA256: 473dd66c7a3ef4b182065b3da670466c1bf2773a9dbb0ed8b33a39fe9d4f876d
-      run: |
-        compiler_dir="$RUNNER_TEMP/wump-kotlin"
-        mkdir -p "$compiler_dir"
-        archive="$compiler_dir/compiler.zip"
-        curl --fail --silent --show-error --location --retry 3 \
-          "https://github.com/JetBrains/kotlin/releases/download/v$KOTLIN_VERSION/kotlin-compiler-$KOTLIN_VERSION.zip" \
-          --output "$archive"
-        printf '%s  %s\n' "$KOTLIN_SHA256" "$archive" | sha256sum --check
-        unzip -q "$archive" -d "$compiler_dir"
-        printf '%s\n' "$compiler_dir/kotlinc/bin" >> "$GITHUB_PATH"
+        cache: maven
 
     - name: Build fat JAR and run JUnit tests
       shell: bash
-      run: bash scripts/run-unit-tests.sh
+      run: bash scripts/build.sh
 
     - name: Test the CLI with H2
       shell: bash

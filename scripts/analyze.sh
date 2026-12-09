@@ -24,4 +24,4 @@ if ! printf '%s  %s\n' "$checksum" "$jar" | sha256sum --check --status; then
     exit 1
 fi
 
-exec java -jar "$jar" --input src,tests --baseline detekt-baseline.xml
+exec java -jar "$jar" --input src/main/kotlin,src/test/kotlin --baseline detekt-baseline.xml

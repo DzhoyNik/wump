@@ -6,16 +6,8 @@
     <ID>MagicNumber:AccessControlTest.kt$TestAccessData$15</ID>
     <ID>MagicNumber:AccessControlTest.kt$TestAccessData$20</ID>
     <ID>MagicNumber:AccessControlTest.kt$TestAccessData$5</ID>
-    <ID>MagicNumber:Main.kt$3</ID>
-    <ID>MagicNumber:Main.kt$4</ID>
-    <ID>MagicNumber:Main.kt$5</ID>
-    <ID>MagicNumber:Main.kt$6</ID>
-    <ID>MagicNumber:Main.kt$7</ID>
-    <ID>MagicNumber:Main.kt$8</ID>
     <ID>MaxLineLength:AccessControl.kt$AccessControl$fun</ID>
-    <ID>MaxLineLength:Main.kt$val volume by parser.option(ArgType.String, "volume", description = "Requested volume (non-negative integer)").required()</ID>
     <ID>ReturnCount:AccessControl.kt$AccessControl$fun check(login: String, password: String, actionName: String, resource: String, volumeText: String): AccessDecision</ID>
-    <ID>ReturnCount:Main.kt$private fun checkAccess(login: String, password: String, action: String, resource: String, volume: String): Int</ID>
     <ID>TooManyFunctions:AccessControlTest.kt$AccessControlTest</ID>
   </CurrentIssues>
 </SmellBaseline>

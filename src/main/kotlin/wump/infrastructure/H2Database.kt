@@ -7,8 +7,16 @@ import java.nio.file.Paths
 import java.sql.Connection
 import java.sql.DriverManager
 import java.sql.SQLException
+import org.springframework.boot.system.ApplicationHome
+import org.springframework.context.annotation.Bean
+import org.springframework.context.annotation.Configuration
+import org.springframework.context.annotation.Lazy
 
-internal object H2Database {
+@Configuration(proxyBeanMethods = false)
+internal class H2Database {
+    // The CLI opens this connection only after parsing arguments and closes it with use.
+    @Bean(destroyMethod = "")
+    @Lazy
     fun open(): Connection {
         val configuredPath = System.getenv("WUMP_DB_PATH")?.takeIf(String::isNotEmpty)
         val path = configuredPath?.let { Paths.get(it) } ?: defaultPath()
@@ -18,8 +26,12 @@ internal object H2Database {
     }
 
     private fun defaultPath(): Path {
-        val codePath = Paths.get(H2Database::class.java.protectionDomain.codeSource.location.toURI())
+        val jar = ApplicationHome(H2Database::class.java).source?.takeIf(File::isFile)
+        val jarDir = jar?.parentFile?.toPath()
         val relativePath = Paths.get("data", "wump")
-        return if (Files.isRegularFile(codePath)) codePath.resolveSibling(relativePath) else relativePath
+        val projectDir = jarDir?.parent?.takeIf {
+            jarDir.fileName.toString() == "target" && Files.isRegularFile(it.resolve("pom.xml"))
+        }
+        return (projectDir ?: jarDir)?.resolve(relativePath) ?: relativePath
     }
 }

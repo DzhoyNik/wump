@@ -16,9 +16,13 @@ if [[ "$database_path" == *';'* ]]; then
 fi
 
 mkdir -p -- "$(dirname -- "$database_path")"
-h2_classpath="$project_dir/lib/h2-2.5.252.jar"
-if [[ ! -f "$h2_classpath" && -f "$project_dir/app.jar" ]]; then
-    h2_classpath="$project_dir/app.jar"
+h2_classpath=${WUMP_H2_JAR:-"$project_dir/target/h2.jar"}
+if [[ ! -f "$h2_classpath" && -z "${WUMP_H2_JAR:-}" ]]; then
+    "$project_dir/scripts/build.sh"
+fi
+if [[ ! -f "$h2_classpath" ]]; then
+    printf 'Missing H2 tools JAR: %s\n' "$h2_classpath" >&2
+    exit 1
 fi
 
 exec java -cp "$h2_classpath" org.h2.tools.RunScript \

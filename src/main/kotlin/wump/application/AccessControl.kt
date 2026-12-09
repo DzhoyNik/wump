@@ -1,5 +1,7 @@
 package wump.application
 
+import org.springframework.beans.factory.annotation.Autowired
+import org.springframework.stereotype.Service
 import wump.domain.Action
 import wump.domain.ResourcePath
 
@@ -14,7 +16,8 @@ internal enum class AccessDecision {
     VOLUME_LIMIT_EXCEEDED,
 }
 
-internal class AccessControl(
+@Service
+internal class AccessControl @Autowired constructor(
     private val accounts: AccountRepository,
     private val resources: ResourceCatalog,
     private val passwordVerifier: PasswordVerifier,

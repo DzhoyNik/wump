@@ -1,13 +1,22 @@
 package wump.infrastructure
 
 import java.sql.Connection
+import org.springframework.beans.factory.ObjectProvider
+import org.springframework.beans.factory.annotation.Autowired
+import org.springframework.stereotype.Repository
 import wump.application.AccountRepository
 import wump.application.PasswordHash
 import wump.application.ResourceCatalog
 import wump.domain.Action
 import wump.domain.ResourcePath
 
-internal class JdbcAccessData(private val connection: Connection) : AccountRepository, ResourceCatalog {
+@Repository
+internal class JdbcAccessData @Autowired constructor(
+    private val connections: ObjectProvider<Connection>,
+) : AccountRepository, ResourceCatalog {
+    private val connection: Connection
+        get() = connections.getObject()
+
     override fun findPasswordHash(login: String): PasswordHash? = connection.prepareStatement(
         "SELECT password_salt, password_hash FROM app_users WHERE login = ?",
     ).use { statement ->

@@ -51,7 +51,7 @@ jobs:
         run: |
           notes=$(printf 'Commit: `%s`\n\nDocker image: [`%s:%s`](https://hub.docker.com/r/%s/tags?name=%s)\n' \
             "$GITHUB_SHA" "$IMAGE_REPO" "$RELEASE_TAG" "$IMAGE_REPO" "$RELEASE_TAG")
-          gh release create "$RELEASE_TAG" ./app.jar --target "$GITHUB_SHA" \
+          gh release create "$RELEASE_TAG" ./target/app.jar --target "$GITHUB_SHA" \
             --title "wump $RELEASE_TAG" --notes "$notes"
 
       - name: Notify Telegram

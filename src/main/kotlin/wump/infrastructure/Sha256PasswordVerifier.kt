@@ -1,10 +1,12 @@
 package wump.infrastructure
 
 import java.security.MessageDigest
+import org.springframework.stereotype.Component
 import wump.application.PasswordHash
 import wump.application.PasswordVerifier
 
-internal object Sha256PasswordVerifier : PasswordVerifier {
+@Component
+internal class Sha256PasswordVerifier : PasswordVerifier {
     override fun matches(password: String, passwordHash: PasswordHash): Boolean {
         val digest = MessageDigest.getInstance("SHA-256")
         digest.update(passwordHash.salt)

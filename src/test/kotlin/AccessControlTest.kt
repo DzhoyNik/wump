@@ -14,7 +14,7 @@ import wump.infrastructure.Sha256PasswordVerifier
 
 class AccessControlTest {
     private val data = TestAccessData()
-    private val accessControl = AccessControl(data, data, Sha256PasswordVerifier)
+    private val accessControl = AccessControl(data, data, Sha256PasswordVerifier())
 
     @Test
     fun shouldGrantReadInheritedFromParent() {

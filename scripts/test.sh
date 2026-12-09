@@ -2,7 +2,7 @@
 set -euo pipefail
 
 cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.."
-if [[ ! -f app.jar ]]; then
+if [[ ! -f target/app.jar || ! -f target/h2.jar ]]; then
     ./scripts/build.sh
 fi
 
@@ -10,13 +10,15 @@ mkdir -p out
 test_dir=$(mktemp -d "$(pwd -P)/out/test.XXXXXXXX")
 stdout_file="$test_dir/stdout"
 stderr_file="$test_dir/stderr"
-trap 'rm -f -- "$stdout_file" "$stderr_file" "$test_dir"/*.db; rmdir -- "$test_dir"' EXIT
+log_file="$test_dir/wump.log"
+trap 'rm -f -- "$stdout_file" "$stderr_file" "$log_file" "$test_dir"/*.db; rmdir -- "$test_dir"' EXIT
 
 database_dir=$test_dir
 if command -v cygpath >/dev/null 2>&1; then
     database_dir=$(cygpath -am -- "$database_dir")
 fi
 export WUMP_DB_PATH="$database_dir/access"
+export WUMP_LOG_PATH="$database_dir/wump.log"
 ./scripts/init-db.sh
 
 passed=0
@@ -61,13 +63,22 @@ run_case 'Volume limit exceeded' 8 "${alice[@]}" "${read_request[@]}" --volume 2
 run_case 'Missing required flag' 1 "${alice[@]}" "${read_request[@]}"
 WUMP_DB_PATH="$database_dir/missing" run_case 'Database connection error' 9 "${alice[@]}" "${read_request[@]}" --volume 10
 
-java -cp app.jar org.h2.tools.Shell -url "jdbc:h2:file:$database_dir/empty" -user sa -sql 'SELECT 1' >/dev/null
+java -cp target/h2.jar org.h2.tools.Shell -url "jdbc:h2:file:$database_dir/empty" -user sa -sql 'SELECT 1' >/dev/null
 WUMP_DB_PATH="$database_dir/empty" run_case 'SQL error in database without tables' 10 "${alice[@]}" "${read_request[@]}" --volume 10
 
-java -cp app.jar org.h2.tools.Shell -url "jdbc:h2:file:$WUMP_DB_PATH;IFEXISTS=TRUE" -user sa \
+java -cp target/h2.jar org.h2.tools.Shell -url "jdbc:h2:file:$WUMP_DB_PATH;IFEXISTS=TRUE" -user sa \
     -sql "UPDATE resources SET volume_limit = 21 WHERE resource_path = 'A.B.C'" >/dev/null
 ./scripts/init-db.sh
 run_case 'Read modified volume limit after repeated initialization' 0 "${alice[@]}" "${read_request[@]}" --volume 21
+
+((total += 1))
+if grep -Fq 'CLI exit code: 0' "$log_file" && grep -Fq 'CLI exit code: 10' "$log_file" &&
+    ! grep -Eq 'qwerty|hunter2|--password' "$log_file"; then
+    printf 'OK   File logs record exit codes without CLI passwords\n'
+    ((passed += 1))
+else
+    printf 'FAIL File logs are missing results or include CLI passwords\n'
+fi
 
 printf '%s/%s\n' "$passed" "$total"
 [[ "$passed" -eq "$total" ]]

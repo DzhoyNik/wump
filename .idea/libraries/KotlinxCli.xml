@@ -1,9 +1,0 @@
-<component name="libraryTable">
-  <library name="KotlinxCli">
-    <CLASSES>
-      <root url="jar://$PROJECT_DIR$/lib/kotlinx-cli-jvm-0.3.6.jar!/" />
-    </CLASSES>
-    <JAVADOC />
-    <SOURCES />
-  </library>
-</component>
