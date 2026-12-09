@@ -1,0 +1,13 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>MagicNumber:AccessControlTest.kt$TestAccessData$10</ID>
+    <ID>MagicNumber:AccessControlTest.kt$TestAccessData$15</ID>
+    <ID>MagicNumber:AccessControlTest.kt$TestAccessData$20</ID>
+    <ID>MagicNumber:AccessControlTest.kt$TestAccessData$5</ID>
+    <ID>MaxLineLength:AccessControl.kt$AccessControl$fun</ID>
+    <ID>ReturnCount:AccessControl.kt$AccessControl$fun check(login: String, password: String, actionName: String, resource: String, volumeText: String): AccessDecision</ID>
+    <ID>TooManyFunctions:AccessControlTest.kt$AccessControlTest</ID>
+  </CurrentIssues>
+</SmellBaseline>

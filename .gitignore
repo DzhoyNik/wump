@@ -1,6 +1,18 @@
 ### IntelliJ IDEA ###
+*.iml
+/.idea/kotlinc.xml
+/.idea/libraries/
+/.idea/modules.xml
 out/
 /app.jar
+/data/
+/logs/
+/target/
+/lib/detekt-cli-*-all.jar
+/lib/.detekt-download.*
+*.mv.db
+*.trace.db
+*.lock.db
 !**/src/main/**/out/
 !**/src/test/**/out/
 

@@ -1,0 +1,64 @@
+name: CD
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      RELEASE_TAG: sha-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - uses: ./.github/actions/check-project
+
+      - name: Build Docker image from the checked JAR
+        shell: bash
+        run: |
+          docker build --label "org.opencontainers.image.revision=$GITHUB_SHA" \
+            --tag "wump:$RELEASE_TAG" .
+
+      - name: Check container exit codes
+        shell: bash
+        run: bash scripts/test-docker.sh "wump:$RELEASE_TAG"
+
+      - name: Publish the checked image
+        shell: bash
+        env:
+          DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
+          DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
+        run: |
+          : "${DOCKERHUB_USERNAME:?Set the DOCKERHUB_USERNAME repository secret}"
+          : "${DOCKERHUB_TOKEN:?Set the DOCKERHUB_TOKEN repository secret}"
+          image_repo="${DOCKERHUB_USERNAME,,}/wump"
+          docker tag "wump:$RELEASE_TAG" "$image_repo:$RELEASE_TAG"
+          printf '%s' "$DOCKERHUB_TOKEN" | docker login --username "$DOCKERHUB_USERNAME" --password-stdin
+          docker push "$image_repo:$RELEASE_TAG"
+          printf 'IMAGE_REPO=%s\n' "$image_repo" >> "$GITHUB_ENV"
+
+      - name: Create GitHub Release with the same JAR
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          notes=$(printf 'Commit: `%s`\n\nDocker image: [`%s:%s`](https://hub.docker.com/r/%s/tags?name=%s)\n' \
+            "$GITHUB_SHA" "$IMAGE_REPO" "$RELEASE_TAG" "$IMAGE_REPO" "$RELEASE_TAG")
+          gh release create "$RELEASE_TAG" ./target/app.jar --target "$GITHUB_SHA" \
+            --title "wump $RELEASE_TAG" --notes "$notes"
+
+      - name: Notify Telegram
+        if: ${{ always() }}
+        shell: bash
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          RELEASE_STATUS: ${{ job.status }}
+        run: bash scripts/notify-telegram.sh "$RELEASE_STATUS"
