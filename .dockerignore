@@ -1,0 +1,7 @@
+**
+!Dockerfile
+!app.jar
+!scripts/
+scripts/*
+!scripts/init-db.sh
+!scripts/init.sql
